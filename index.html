@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Discord Profil mit Video Hintergrund</title>
+<style>
+  * {margin:0;padding:0;box-sizing:border-box;}
+  body,html {width:100%;height:100%;overflow:hidden;font-family:Arial,sans-serif;display:flex;justify-content:center;align-items:center;color:white;}
+  
+  #video-background {
+    position:fixed;
+    top:0;
+    left:0;
+    width:100vw;
+    height:100vh;
+    overflow:hidden;
+    z-index:-1;
+  }
+  #video-background video {
+    width:100%;
+    height:100%;
+    object-fit:cover;
+    pointer-events:none;
+  }
+
+  .card {
+    width:350px;
+    padding:30px;
+    border-radius:20px;
+    backdrop-filter:blur(15px);
+    background:rgba(255,255,255,0.08);
+    box-shadow:0 20px 40px rgba(0,0,0,0.3);
+    text-align:center;
+    transition:transform .3s,box-shadow .3s;
+    transform-style:preserve-3d;
+  }
+  .avatar {width:120px;height:120px;border-radius:50%;margin-bottom:15px;border:3px solid rgba(255,255,255,0.5);}
+  h2 {margin:10px 0 5px;font-size:32px;font-weight:bold;background:radial-gradient(circle,#6dacff,#d1d1d1,#0051ff);background-size:300% 300%;-webkit-background-clip:text;-webkit-text-fill-color:transparent;animation:rotateGradient 5s linear infinite;text-shadow:2px 2px 5px rgba(0, 162, 255, 0.28);}
+  @keyframes rotateGradient {0%{background-position:0% 50%;}25%{background-position:50% 50%;}50%{background-position:100% 50%;}75%{background-position:50% 50%;}100%{background-position:0% 50%;}}
+  p {margin:5px 0;font-size:14px;color:#ddd;}
+  .spotify-link img, .youtube-link img {width:40px;height:40px;margin-top:10px;cursor:pointer;transition:transform .2s;}
+  .spotify-link img:hover, .youtube-link img:hover {transform:scale(1.2);}
+  .tags {display:flex;justify-content:center;gap:8px;margin:10px 0 15px;flex-wrap:wrap;}
+  .tag {background:rgba(255,255,255,0.15);padding:5px 12px;border-radius:12px;font-size:13px;color:white;border:1px solid rgba(255,255,255,0.3);backdrop-filter:blur(6px);}
+  .controls {margin-top:15px;}
+  .btn {background:rgba(255,255,255,0.2);border:none;color:white;padding:6px 12px;border-radius:8px;cursor:pointer;margin:0 5px;}
+  .progress-container {width:100%;height:6px;background:rgba(255,255,255,0.2);border-radius:4px;overflow:hidden;margin-top:10px;}
+  .progress {height:100%;width:0;background:#00ff99;}
+</style>
+</head>
+<body>
+
+<div id="video-background">
+  <video id="bgVideo" src="bg.mp4" autoplay loop muted playsinline></video>
+</div>
+
+<div class="card" id="profileCard">
+  <img src="https://cdn.discordapp.com/attachments/1356364737734119606/1411448079642529932/4466FFB4-85AE-4C1E-BF70-3502C98709EA.gif" alt="Avatar" class="avatar">
+  <h2>patrick101xd<img src="https://emojigraph.org/media/apple/flag-germany_1f1e9-1f1ea.png" alt="Deutschland" style="width:40px;height:40px;vertical-align:middle;margin-left:5px;"></h2>
+  <div class="tags">
+    <span class="tag">Vfx Editor</span>
+    <span class="tag">Anime Fan</span>
+  </div>
+  <a class="spotify-link" href="https://open.spotify.com/playlist/1vjwkr6RppLcVCRCMVTX80?si=ae2b703b64994e01" target="_blank">
+    <img src="https://cdn-icons-png.flaticon.com/512/174/174872.png" alt="Spotify">
+  </a>
+  <a class="youtube-link" href="https://www.youtube.com/@FlashysStudios" target="_blank">
+    <img src="https://upload.wikimedia.org/wikipedia/commons/0/09/YouTube_full-color_icon_%282017%29.svg" alt="YouTube">
+  </a>
+  <div class="controls">
+    <button class="btn" id="playBtn">⏸️</button>
+  </div>
+  <div class="progress-container">
+    <div class="progress" id="progressBar"></div>
+  </div>
+</div>
+
+<script>
+const video = document.getElementById("bgVideo");
+const progressBar = document.getElementById("progressBar");
+const playBtn = document.getElementById("playBtn");
+let playing = true;
+
+// Autoplay versuchen, Ton sofort freigeben
+window.addEventListener('load', () => {
+    video.play().then(() => {
+        video.muted = false;
+    }).catch(() => {
+        video.muted = true;
+        video.play();
+        // Versuch Ton nach kurzem Timeout freizugeben
+        setTimeout(() => { video.muted = false; }, 1000);
+    });
+});
+
+// Klick auf Seite oder Play/Pause → Ton freigeben
+window.addEventListener('click', () => {
+    if (video.muted) video.muted = false;
+});
+
+// Play/Pause Button
+playBtn.addEventListener("click", () => {
+    if (playing) {
+        video.pause();
+        playBtn.textContent = "▶️";
+    } else {
+        video.play();
+        video.muted = false;
+        playBtn.textContent = "⏸️";
+    }
+    playing = !playing;
+});
+
+// Fortschrittsbalken aktualisieren
+video.addEventListener("timeupdate", () => {
+    const percent = (video.currentTime / video.duration) * 100;
+    progressBar.style.width = percent + "%";
+});
+</script>
+
+</body>
+</html>
